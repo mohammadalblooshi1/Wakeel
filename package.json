@@ -1,0 +1,10 @@
+{
+  "name": "wakeel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.60.0",
+    "@netlify/blobs": "^10.0.0"
+  }
+}

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wakeel Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful AI quiz.
+   IDEA: a dispatch desk where Wakeel hands each task to the right AI helper.
+   PICTURE: Wakeel the robot, reacting to every answer.
+   COLOUR and TYPE: Blue, purple, teal on navy; Space Grotesk + Inter.
+   LAYOUT: header band, robot + task card, four answer buttons, live score. */
+:root{color-scheme:light dark;--bg:light-dark(#F4F6FC,#0E1238);--ink:light-dark(#0B1F7A,#EEF1FF);--mut:light-dark(#5B6480,#AEB6DA);--card:light-dark(#FFFFFF,#18205A);--line:light-dark(#DCE2F0,#2A3478);--blue:#3B3FE0;--pur:#8B7BEA;--teal:#5EDDC0;--navy:#0B1F7A;--pink:#EA4B71}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(110deg,#3B3FE0,#8B7BEA 55%,#5EDDC0);color:#fff;padding:22px max(5vw,16px) 26px}
+header h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0}
+header p{margin:6px 0 0;max-width:60ch;opacity:.95}
+main{max-width:980px;margin:auto;padding:24px max(4vw,16px) 48px}
+.hud{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill b{color:var(--blue)}
+.bar{flex:1 1 160px;height:12px;align-self:center;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--teal),var(--pur));transition:width .25s linear}
+.stage{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:24px;align-items:center}
+.bot{width:100%;max-width:240px;margin:auto;display:block}
+.bot .float{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.bot .float{animation:none}}
+.task{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(11,31,122,.08)}
+.task small{color:var(--pur);font-weight:600;letter-spacing:.02em}
+.task h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:6px 0 0;text-wrap:balance}
+.say{margin-top:12px;min-height:48px;color:var(--mut)}
+.say.ok{color:#1E8F75}.say.no{color:var(--pink)}
+.choices{display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px}
+.choices button{font:inherit;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;min-height:72px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.choices button:hover{border-color:var(--pur)}
+.choices button:focus-visible,.cta:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.choices button:disabled{cursor:default;opacity:.55}
+.choices button.right{border-color:#1E8F75;opacity:1;background:light-dark(#E6F8F2,#123F45)}
+.choices button.wrong{border-color:var(--pink);opacity:1}
+.ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-family:'Space Grotesk',sans-serif}
+.choices span b{display:block}.choices span em{font-style:normal;font-size:13px;color:var(--mut)}
+.cta{font:600 17px Inter,sans-serif;border:0;border-radius:999px;padding:14px 28px;min-height:48px;background:var(--blue);color:#fff;cursor:pointer}
+.screen{text-align:center;padding:10px 0}
+.screen h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,4vw,40px);margin:8px 0}
+.screen p{color:var(--mut);max-width:56ch;margin:8px auto 20px}
+.big{font-family:'Space Grotesk',sans-serif;font-size:clamp(56px,10vw,96px);color:var(--blue);line-height:1}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;text-align:left;margin:18px 0 24px}
+.legend div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;font-size:14px}
+.form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;max-width:520px;margin:0 auto 18px;display:grid;gap:10px}
+.form label{font-weight:600;font-size:14px}
+.form input,.form textarea{font:16px Inter,sans-serif;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.stars{display:flex;gap:8px}.stars button{font:600 16px Inter;min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.stars button.on{border-color:var(--pur);background:var(--pur);color:#fff}
+.note{font-size:14px;color:var(--mut);margin:0}
+.board{max-width:520px;margin:0 auto 18px;text-align:left}.board h3{font-family:'Space Grotesk',sans-serif;margin:0 0 8px}
+.board ol{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.board li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}.board li:first-child{border-top:0}
+.board li b{font-variant-numeric:tabular-nums;color:var(--blue)}
+.links{max-width:520px;margin:6px auto 22px;text-align:left}.links h3{font-family:'Space Grotesk',sans-serif;margin:0 0 4px}
+.links>p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.links a{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:var(--ink);text-decoration:none;min-height:56px}
+.links a:hover,.links a:focus-visible{border-color:var(--pur);outline:none}
+.links a span b{display:block}.links a span em{font-style:normal;font-size:13px;color:var(--mut)}
+.links a span i{font-style:normal;font-size:13px;color:var(--blue);overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:640px){.stage{grid-template-columns:1fr}.bot{max-width:150px}.choices{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Wakeel Quiz</h1>
+<p id="hello" hidden></p><p>5 easy questions about AI, AI agents and useful AI tools. Pick one of three answers.</p>
+</header>
+<main>
+<div class="hud" id="hud" hidden>
+<span hidden><b id="score">0</b><b id="streak">0</b></span>
+<span class="pill">Question <b id="time">1</b> of 5</span>
+<div class="bar"><i id="tbar"></i></div>
+</div>
+
+<div class="stage">
+<svg class="bot" id="bot" viewBox="0 0 300 380" role="img" aria-label="Wakeel the robot">
+<g class="float">
+<line x1="150" y1="105" x2="150" y2="68" stroke="#0B1F7A" stroke-width="7"/>
+<circle id="ant" cx="150" cy="60" r="16" fill="#5EDDC0"/>
+<rect x="38" y="160" width="24" height="55" rx="10" fill="#5EDDC0"/>
+<rect x="238" y="160" width="24" height="55" rx="10" fill="#5EDDC0"/>
+<rect x="55" y="105" width="190" height="160" rx="45" fill="#3B3FE0" stroke="#0B1F7A" stroke-width="6"/>
+<rect x="80" y="135" width="140" height="95" rx="32" fill="#0B1F7A"/>
+<g id="eyes"><ellipse cx="120" cy="182" rx="16" ry="17" fill="#5EDDC0"/><ellipse cx="180" cy="182" rx="16" ry="17" fill="#5EDDC0"/></g>
+<path id="mouth" d="M128 205 Q150 222 172 205" stroke="#F4F7FC" stroke-width="5" fill="none" stroke-linecap="round"/>
+<rect x="130" y="262" width="40" height="18" fill="#0B1F7A"/>
+<rect x="85" y="275" width="130" height="95" rx="30" fill="#8B7BEA" stroke="#0B1F7A" stroke-width="6"/>
+<rect x="120" y="300" width="60" height="35" rx="12" fill="#0B1F7A"/>
+<circle id="heart" cx="150" cy="317" r="10" fill="#EA4B71"/>
+<rect x="55" y="285" width="30" height="65" rx="14" fill="#3B3FE0" stroke="#0B1F7A" stroke-width="5"/>
+<rect x="215" y="285" width="30" height="65" rx="14" fill="#3B3FE0" stroke="#0B1F7A" stroke-width="5"/>
+</g>
+</svg>
+
+<div>
+<section class="screen" id="start">
+<h2>Hi, I’m Wakeel</h2>
+<p>My name, Wakeel (وكيل), means “agent” in English. Answer 5 easy questions about AI and AI agents. After each one I’ll explain the answer.</p>
+<div class="form" style="margin-bottom:14px">
+<label for="pn">What’s your name?</label>
+<input id="pn" maxlength="40" autocomplete="name" placeholder="Type your name to start">
+<p class="note" id="pmsg" aria-live="polite"></p>
+</div>
+<button class="cta" id="go">Start the quiz</button>
+</section>
+
+<section id="play" hidden>
+<div class="task" aria-live="polite">
+<small id="count">Question</small>
+<h2 id="q">…</h2>
+<div class="say" id="say">Pick one answer.</div>
+</div>
+<div class="choices" id="choices"></div>
+<p style="text-align:right;margin:14px 0 0"><button class="cta" id="nextq" hidden>Next question</button></p>
+</section>
+
+<section class="screen" id="end" hidden>
+<div class="big" id="final">0</div>
+<h2 id="rank">Well done!</h2>
+<p id="summary"></p>
+<p id="best"></p>
+<form class="form" id="form" name="scores" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+<p hidden><label>Leave empty <input name="bot-field"></label></p>
+<input type="hidden" name="kind" id="f-kind" value="feedback">
+<input type="hidden" name="score" id="f-score">
+<input type="hidden" name="rating" id="f-rating">
+<label for="nm">Name</label>
+<input id="nm" name="name" maxlength="40" autocomplete="name" placeholder="e.g. Mohammad">
+<p class="note">Your score has been saved. Want to tell us how it was?</p>
+<label>How much did you enjoy it?</label>
+<div class="stars" id="stars">1 2 3 4 5</div>
+<label for="fb">Feedback (optional)</label>
+<textarea id="fb" name="feedback" rows="3" maxlength="500" placeholder="What did you learn? What should change?"></textarea>
+<button class="cta" id="send" type="submit">Send my feedback</button>
+<p class="note" id="msg" aria-live="polite"></p>
+</form>
+
+<button class="cta" id="again">Try again</button>
+<div class="links"><h3>Try the tools</h3><p>Websites to explore, and what each one is for.</p>
+<a href="https://n8n.io" target="_blank" rel="noopener"><span class="ic" style="background:#2E8B7A">N</span><span><b>n8n</b><em>Connects apps so tasks run by themselves</em><br><i>n8n.io</i></span></a>
+<a href="https://openweathermap.org" target="_blank" rel="noopener"><span class="ic" style="background:#3B3FE0">O</span><span><b>OpenWeatherMap</b><em>Weather data used in the n8n weather workflow</em><br><i>openweathermap.org</i></span></a>
+<a href="https://www.napster.com" target="_blank" rel="noopener"><span class="ic" style="background:#4A5578">N</span><span><b>Napster</b><em>Talking AI video helpers for your website</em><br><i>www.napster.com</i></span></a>
+<a href="https://connectloop.ai" target="_blank" rel="noopener"><span class="ic" style="background:#8B7BEA">C</span><span><b>ConnectLoop</b><em>Lia, the AI sales agent for website and WhatsApp</em><br><i>connectloop.ai</i></span></a>
+<a href="https://137x.ai" target="_blank" rel="noopener"><span class="ic" style="background:#2E8B7A">1</span><span><b>137x.ai</b><em>An AI assistant and AI colleagues for your work</em><br><i>137x.ai</i></span></a>
+<a href="https://codewords.ai/integrations/whatsapp" target="_blank" rel="noopener"><span class="ic" style="background:#0B1F7A">C</span><span><b>CodeWords</b><em>Build AI helpers for WhatsApp</em><br><i>codewords.ai/integrations/whatsapp</i></span></a>
+</div>
+</section>
+</div>
+</div>
+</main>
+
+<script>
+{
+const Q=[
+ ['What is n8n used for?',['Connecting apps so tasks run by themselves','Editing photos','Making phone calls'],'n8n links apps like Gmail, Google Sheets and WhatsApp so work happens automatically.','n8n'],
+ ['What is Claude?',['An AI assistant that understands and writes text','A spreadsheet app','A web browser'],'Claude is an AI model. It can write replies, briefs and more.','Claude'],
+ ['What is a Napster Agent?',['A talking AI helper on your website','A music player','A printer'],'Napster Agent is a video AI helper that talks with visitors on your website.','Napster'],
+ ['Who is Lia from ConnectLoop?',['An AI sales agent that chats with customers','A video game character','An email app'],'Lia answers customers on your website and WhatsApp and books meetings.','ConnectLoop'],
+ ['What does 137x.ai give you?',['AI colleagues that do office work for you','A social network','A weather website'],'137x.ai gives you an assistant and AI colleagues that use your mail, files and tools.','137x.ai'],
+ ['What is CodeWords used for?',['Building AI helpers for WhatsApp','Writing books','Booking flights'],'CodeWords helps you build WhatsApp bots, assistants and scheduled briefs.','CodeWords'],
+ ['What is an AI agent?',['Software that does tasks for you, step by step','A human assistant','A computer virus'],'An AI agent plans the work, uses your tools and gets the job done.','AI basics'],
+ ['What is a workflow?',['Steps that run one after another automatically','A drawing','A password'],'Like the weather email: a trigger, then each step runs by itself.','AI basics'],
+ ['What is a trigger in a workflow?',['The thing that starts it','The last step','An error message'],'A trigger can be a time, a new form, or a new WhatsApp message.','AI basics'],
+ ['What does a WhatsApp chatbot do?',['Replies to customers at any time','Charges your phone','Deletes your chats'],'A chatbot answers customers day and night and can call a person when needed.','AI basics'],
+ ['When should an AI agent ask a person first?',['Before paying money or signing something','Before saying hello','Never'],'Money, contracts and public posts always need a human yes.','AI basics'],
+ ['How do AI agents help a small business?',['A small team can serve many more customers','You must hire more people','The shop has to close early'],'“Small team, giant reach”: agents take the repeat work so people focus on the rest.','AI basics'],
+ ['What is an API key?',['A code that lets one app connect safely to another','A key for your car','A button that turns off Wi-Fi'],'In the weather workflow, the OpenWeatherMap API key let n8n get the weather.','AI basics'],
+ ['What does an AI agent do first when you give it a job?',['Makes a plan','Gives up','Asks you to do it'],'Like a person, it writes its own to-do list, then starts working.','AI agents'],
+ ['What can an AI agent use to get work done?',['Your tools, like mail, files and calendar','Only a calculator','Nothing, it can only talk'],'Agents use the tools you connect, like mail, files, accounting and a browser.','AI agents'],
+ ['What does an AI agent do when it’s not sure?',['Checks with you and asks','Guesses and carries on','Shuts down'],'A good agent fixes what it can, and stops for your yes on the rest.','AI agents'],
+ ['What is the difference between an AI chatbot and an AI agent?',['A chatbot answers; an agent also takes action','They are exactly the same','A chatbot is smarter'],'An agent doesn’t just reply: it plans, uses tools and finishes the task.','AI agents'],
+ ['What is an AI colleague?',['An AI that takes one job in your team, like accounting','A coworker’s laptop','A sticker in a chat'],'Each AI colleague has a role and only the tools that role needs.','AI agents'],
+ ['What is a “digital twin” at Napster?',['An AI copy of you that answers as you would','A real twin brother','A photo of your office'],'Your digital twin is created in minutes and can answer people for you.','Napster'],
+ ['What is an agent team?',['Several AI agents, each with its own job, working together','One giant robot','A football team'],'Like a crew: one plans, one researches, one writes, one follows up.','AI agents'],
+ ['In Napster’s steps, what does “Customize” mean?',['Choose the persona, tone and what it can say','Change your website colour','Buy a new domain'],'You set its personality and decide what it should pass to your team.','Napster'],
+ ['How does an AI agent get better over time?',['It learns from every conversation','It sleeps more','It never changes'],'Every chat shows what customers ask and what helps them decide.','AI agents'],
+ ['What are two ways to get an AI agent for your business?',['Buy a ready tool or build your own','Only build it from zero','Only download a game'],'You can buy a ready AI tool, or build your own when you need something special.','AI agents'],
+ ['Before you choose an AI tool, what should you do?',['Check it against a few clear checks first','Pick the most expensive one','Pick the first ad you see'],'A few simple checks, like cost, safety and fit, save you from the wrong tool.','AI agents']
+];
+const $=i=>document.getElementById(i);
+const st={score:0,streak:0,right:0,n:0,deck:[],cur:null,lock:false,done:0};
+const face=m=>{
+ const e=$('eyes'),mo=$('mouth'),a=$('ant');
+ if(m==='happy'){e.innerHTML='<path d="M104 186 Q120 168 136 186" stroke="#5EDDC0" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M164 186 Q180 168 196 186" stroke="#5EDDC0" stroke-width="7" fill="none" stroke-linecap="round"/>';mo.setAttribute('d','M124 202 Q150 228 176 202');a.setAttribute('fill','#5EDDC0')}
+ else if(m==='sad'){e.innerHTML='<ellipse cx="120" cy="185" rx="14" ry="10" fill="#EA4B71"/><ellipse cx="180" cy="185" rx="14" ry="10" fill="#EA4B71"/>';mo.setAttribute('d','M130 215 Q150 202 170 215');a.setAttribute('fill','#EA4B71')}
+ else{e.innerHTML='<ellipse cx="120" cy="182" rx="16" ry="17" fill="#5EDDC0"/><ellipse cx="180" cy="182" rx="16" ry="17" fill="#5EDDC0"/>';mo.setAttribute('d','M128 205 Q150 222 172 205');a.setAttribute('fill','#5EDDC0')}
+};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const COL=['#2E8B7A','#3B3FE0','#8B7BEA'];
+const next=()=>{
+ if(st.n>=5)return end();
+ st.cur=st.deck[st.n];st.n++;st.lock=false;face('idle');$('nextq').hidden=true;
+ $('count').textContent=$('pn').value.trim()+' · '+st.cur[3];$('q').textContent=st.cur[0];
+ $('say').className='say';$('say').textContent='Pick one answer.';
+ const opts=shuffle(st.cur[1].map((t,i)=>({t,ok:i===0})));
+ $('choices').innerHTML=opts.map((o,i)=>`<button data-ok="${o.ok?1:0}"><span class="ic" style="background:${COL[i]}">${'ABC'[i]}</span><span><b></b></span></button>`).join('');
+ [...$('choices').children].forEach((b,i)=>b.querySelector('b').textContent=opts[i].t);
+ hud();
+};
+const hud=()=>{$('score').textContent=st.score;$('streak').textContent=st.streak;$('time').textContent=Math.max(st.n,1);$('tbar').style.width=(st.n/5*100)+'%'};
+const pick=b=>{
+ if(st.lock)return;st.lock=true;st.done++;
+ const ok=b.dataset.ok==='1';
+ [...$('choices').children].forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.className='right';else if(x===b)x.className='wrong'});
+ if(ok){st.streak++;st.right++;st.score+=10+Math.min(st.streak-1,5)*2;face('happy');$('say').className='say ok';$('say').textContent='Correct! '+st.cur[2]}
+ else{st.streak=0;face('sad');$('say').className='say no';$('say').textContent='Not quite. '+st.cur[2]}
+ hud();$('nextq').textContent=st.n>=5?'See my result':'Next question';$('nextq').hidden=false;$('nextq').focus();
+};
+$('choices').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b)});
+$('nextq').addEventListener('click',next);
+document.addEventListener('keydown',e=>{if($('play').hidden)return;const k='123abc'.indexOf(e.key.toLowerCase())%3;if(k>=0&&!st.lock){const b=$('choices').children[k];if(b)pick(b)}});
+const autoSend=()=>{
+ const p=new URLSearchParams({'form-name':'scores',kind:'result',name:$('pn').value.trim(),score:st.right+'/5',rating:'',feedback:''});
+ fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:p.toString()}).catch(()=>{});
+};
+const end=()=>{
+ autoSend();
+ $('play').hidden=true;$('hud').hidden=true;$('end').hidden=false;
+ let best=0;try{best=+localStorage.getItem('wakeel-best')||0;if(st.score>best){localStorage.setItem('wakeel-best',st.score);best=st.score}}catch(e){best=Math.max(best,st.score)}
+ const r=st.right>=13?'Agent Architect':st.right>=10?'Agent Builder':st.right>=6?'Agent Apprentice':'Agent Explorer';
+ $('final').textContent=st.right+'/5';$('rank').textContent='Well done, '+$('pn').value.trim()+'!';lastRank='';$('send').disabled=false;$('msg').textContent='';
+ $('summary').textContent=`You got ${st.right} of 5 right. Try again for a new set of questions.`;
+ $('best').textContent='';
+ face(st.right>=3?'happy':'idle');
+};
+const pickDeck=()=>{
+ let seen=[];try{seen=JSON.parse(localStorage.getItem('wakeel-seen')||'[]')}catch(e){}
+ const fresh=shuffle(Q.filter(q=>!seen.includes(q[0]))),old=shuffle(Q.filter(q=>seen.includes(q[0])));
+ const d=shuffle(fresh.concat(old).slice(0,5));
+ try{localStorage.setItem('wakeel-seen',JSON.stringify(fresh.length<5?d.map(q=>q[0]):seen.concat(d.map(q=>q[0]))))}catch(e){}
+ return d;
+};
+const start=()=>{
+ const pn=$('pn').value.trim();if(!pn){$('pmsg').textContent='Please type your name first.';$('pn').focus();return}
+ $('nm').value=pn;try{localStorage.setItem('wakeel-name',pn)}catch(e){}
+ Object.assign(st,{done:0,score:0,streak:0,right:0,n:0,deck:pickDeck()});
+ $('start').hidden=true;$('end').hidden=true;$('play').hidden=false;$('hud').hidden=false;
+ next();
+};
+$('go').addEventListener('click',start);$('again').addEventListener('click',start);
+$('stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} of 5">${n}</button>`).join('');
+let rating=0,lastRank='';
+$('stars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rating=+b.dataset.n;[...$('stars').children].forEach(x=>x.classList.toggle('on',+x.dataset.n<=rating))});
+try{const v=localStorage.getItem('wakeel-name')||'';$('nm').value=v;$('pn').value=v}catch(e){}
+$('pn').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();const name=$('nm').value.trim();
+ if(!name){$('msg').textContent='Please add your name.';$('nm').focus();return}
+ $('f-score').value=st.right+'/5';$('f-kind').value='feedback';$('f-rating').value=rating||'';
+ try{localStorage.setItem('wakeel-name',name)}catch(e){}
+ $('send').disabled=true;$('msg').textContent='Sending…';
+ try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData($('form'))).toString()});
+  if(!r.ok)throw 0;$('msg').textContent='Sent. Thank you!';$('fb').value=''}
+ catch(e){$('msg').textContent='Couldn’t send. Check your connection and try again.';$('send').disabled=false}
+});
+
+}
+</script>
+</body>
+</html>
