@@ -1,5 +1,7 @@
 # Wakeel – AI quiz maker
 
+Live: https://wakeel-ai.netlify.app
+
 Upload slides (PowerPoint or PDF) and Wakeel, an AI teaching agent, turns them into a quiz, an exam or an assignment.
 
 - `public/index.html` – the app (slide reader, results, quiz player, shared quiz links)
