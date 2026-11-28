@@ -198,7 +198,8 @@ $('gen').addEventListener('click',async()=>{
  $('gen').disabled=true;$('status').className='note';$('status').innerHTML='<span class="spin"></span> Wakeel is reading your slides… (about 20–40 seconds)';
  try{
   const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,type:kind,count:$('count').value,level:$('level').value,lang:$('lang').value,notes:$('notes').value})});
-  const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'Something went wrong');
+  let d;try{d=await r.json()}catch(x){throw new Error(r.status===504||r.status===502?'Wakeel took too long. Try fewer questions or shorter slides.':'Wakeel couldn’t be reached. Open the app at wakeel-ai.netlify.app and try again.')}
+  if(!r.ok||d.error)throw new Error(d.error||'Something went wrong');
   result=d;$('status').textContent='';show();
  }catch(e){$('status').className='note err';$('status').textContent=e.message||'Something went wrong. Please try again.'}
  $('gen').disabled=false;
